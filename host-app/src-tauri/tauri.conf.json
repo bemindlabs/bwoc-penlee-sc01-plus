@@ -1,0 +1,39 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "BWOC Monitor",
+  "version": "0.1.0",
+  "identifier": "tech.bemind.bwocMonitor",
+  "build": {
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "BWOC Monitor",
+        "width": 960,
+        "height": 720,
+        "minWidth": 560,
+        "minHeight": 480
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["app", "dmg"],
+    "category": "DeveloperTool",
+    "shortDescription": "Read-only monitoring dashboard for a BWOC framework workspace",
+    "longDescription": "Tauri 2 macOS client for BWOC framework monitoring — polls the bwoc CLI to surface fleet-health signals, the agent registry, and live sessions in one read-only dashboard.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  }
+}

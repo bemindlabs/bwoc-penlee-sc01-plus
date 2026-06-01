@@ -1,0 +1,17 @@
+# PlatformIO / firmware build
+.pio/
+build/
+*.bin
+*.elf
+*.map
+
+# Editor
+.vscode/
+
+# Tauri host-app — Rust build artifacts (target/ is tens of GB) + generated
+host-app/src-tauri/target/
+host-app/src-tauri/gen/
+
+# Python tooling cache
+__pycache__/
+*.pyc

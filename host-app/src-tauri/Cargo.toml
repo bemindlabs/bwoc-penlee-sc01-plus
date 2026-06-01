@@ -1,0 +1,28 @@
+[package]
+name = "bwoc-monitor-host"
+version = "0.1.0"
+description = "BWOC Monitor — Tauri 2 dashboard + fleet pusher (WS/USB/MQTT) for a BWOC framework workspace"
+edition = "2021"
+rust-version = "1.77.2"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["process", "rt", "rt-multi-thread", "macros", "sync", "time"] }
+tokio-tungstenite = "0.24"
+futures-util = "0.3"
+rumqttc = "0.24"
+serialport = "4"
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]
+
+# Keep debug builds lean — the Tauri toolchain pulls a large dependency
+# graph; line-tables-only debuginfo keeps link times and binary size down.
+[profile.dev]
+debug = "line-tables-only"
+incremental = true

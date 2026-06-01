@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BWOC Monitor</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg class="logo" width="30" height="30" viewBox="0 0 64 64" aria-hidden="true">
+        <g stroke="#1c1c1c" stroke-width="2.4" stroke-linejoin="round">
+          <path d="M15 44 C6 48 4 56 10 60 C18 58 19 50 15 44Z" fill="#a7e0a0"/>
+          <path d="M49 44 C58 48 60 56 54 60 C46 58 45 50 49 44Z" fill="#a7e0a0"/>
+          <path d="M32 50 C10 45 6 30 16 18 C27 26 30 38 32 50Z" fill="#ffb9c8"/>
+          <path d="M32 50 C54 45 58 30 48 18 C37 26 34 38 32 50Z" fill="#ffb9c8"/>
+          <path d="M32 50 C20 41 16 22 24 10 C30 22 33 38 32 50Z" fill="#ffc6d3"/>
+          <path d="M32 50 C44 41 48 22 40 10 C34 22 31 38 32 50Z" fill="#ffc6d3"/>
+          <path d="M32 50 C30 36 30 16 32 6 C34 16 34 36 32 50Z" fill="#ffd6e1"/>
+          <path d="M32 52 C22 46 20 32 28 24 C32 32 33 44 32 52Z" fill="#ef6e7d"/>
+          <path d="M32 52 C42 46 44 32 36 24 C32 32 31 44 32 52Z" fill="#ef6e7d"/>
+          <path d="M32 52 C30 42 30 30 32 22 C34 30 34 42 32 52Z" fill="#f4889a"/>
+        </g>
+      </svg>
+      <h1>BWOC Monitor</h1>
+    </div>
+    <nav class="tabs">
+      <button class="tab active" data-tab="monitor">📊 Monitor</button>
+      <button class="tab" data-tab="settings">⚙ Settings</button>
+    </nav>
+    <div class="controls">
+      <button id="refresh">Refresh</button>
+      <span id="status" data-state="idle">idle</span>
+    </div>
+  </header>
+
+  <!-- ══ MONITOR VIEW ══════════════════════════════════════════════════ -->
+  <div class="view" data-view="monitor">
+  <section id="stats" class="stats">
+    <div class="stat"><span class="num" id="statAgents">—</span><span class="lbl">agents</span></div>
+    <div class="stat"><span class="num" id="statActive">—</span><span class="lbl">active</span></div>
+    <div class="stat"><span class="num" id="statRunning">—</span><span class="lbl">running</span></div>
+    <div class="stat"><span class="num" id="statSessions">—</span><span class="lbl">sessions</span></div>
+    <div class="stat"><span class="num" id="statInbox">—</span><span class="lbl">inbox</span></div>
+  </section>
+
+  <main>
+    <section class="panel" id="fleetPanel">
+      <h2>Fleet Health <span class="sub" id="fleetSummary"></span></h2>
+      <ul id="fleetList" class="signals">
+        <li class="muted">No data yet.</li>
+      </ul>
+    </section>
+
+    <section class="panel" id="agentsPanel">
+      <h2>Agents <span class="sub" id="agentsCount"></span></h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Agent</th><th>Backend</th><th>Status</th>
+              <th>Run</th><th>Inbox</th><th>Incarnated</th>
+            </tr>
+          </thead>
+          <tbody id="agentsBody">
+            <tr><td colspan="6" class="muted">No data yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="sessionsPanel">
+      <h2>Sessions <span class="sub" id="sessionsCount"></span></h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Agent</th><th>State</th><th>PID</th>
+              <th>Source</th><th>tmux</th><th>Started</th>
+            </tr>
+          </thead>
+          <tbody id="sessionsBody">
+            <tr><td colspan="6" class="muted">No data yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  </div>
+
+  <!-- ══ SETTINGS VIEW ═════════════════════════════════════════════════ -->
+  <div class="view" data-view="settings" hidden>
+
+  <!-- ── General ─ workspace & refresh ────────────────────────────────── -->
+  <section class="group" id="generalGroup">
+    <div class="ghead">
+      <span class="gtitle">🗂 General</span>
+      <span class="ghint">workspace &amp; refresh</span>
+    </div>
+    <div class="grow">
+      <span class="dlabel">Workspace</span>
+      <input id="workspace" type="text" spellcheck="false" placeholder="/path/to/bwoc">
+      <button id="apply">Set</button>
+    </div>
+    <div class="grow">
+      <span class="dlabel">Refresh</span>
+      <label class="auto"><input id="autoRefresh" type="checkbox" checked> auto</label>
+      <select id="interval" title="Refresh interval">
+        <option value="2000">2s</option>
+        <option value="5000" selected>5s</option>
+        <option value="10000">10s</option>
+        <option value="30000">30s</option>
+      </select>
+    </div>
+  </section>
+
+  <!-- ── Publish ─ feed the fleet snapshot to the device ──────────────── -->
+  <section class="group" id="publishGroup">
+    <div class="ghead">
+      <span class="gtitle">📡 Publish</span>
+      <span class="ghint">feed the fleet snapshot to the device</span>
+      <label class="auto autopub">
+        <input id="autoPublish" type="checkbox"> auto-publish on refresh
+      </label>
+    </div>
+
+    <div class="grow transports">
+      <span class="dlabel">Transport</span>
+      <label class="seg"><input type="radio" name="transport" value="mqtt" checked> MQTT broker</label>
+      <label class="seg"><input type="radio" name="transport" value="ws"> WS direct</label>
+    </div>
+
+    <!-- MQTT broker -->
+    <div class="grow" data-transport="mqtt">
+      <span class="dlabel">Broker</span>
+      <input id="mqttBroker" type="text" spellcheck="false" placeholder="broker host (e.g. 192.168.1.10)">
+      <input id="mqttPort" type="number" min="1" max="65535" value="1883" title="port" class="port">
+      <label class="auto"><input id="mqttTls" type="checkbox"> TLS</label>
+    </div>
+    <div class="grow" data-transport="mqtt">
+      <span class="dlabel">Topic</span>
+      <input id="mqttTopic" type="text" spellcheck="false" value="bwoc/fleet/snapshot">
+      <input id="mqttUser" type="text" spellcheck="false" placeholder="username (optional)" autocomplete="off">
+      <input id="mqttPass" type="password" placeholder="password" autocomplete="off">
+    </div>
+    <div class="grow" data-transport="mqtt">
+      <button id="mqttConnect" class="primary">Connect</button>
+      <button id="mqttDisconnect">Disconnect</button>
+      <button id="mqttPublishNow">Publish now</button>
+      <span id="mqttStatus" data-state="off">disconnected</span>
+    </div>
+
+    <!-- WS direct (alternative) -->
+    <div class="grow" data-transport="ws" hidden>
+      <span class="dlabel">LAN push</span>
+      <input id="wsHost" type="text" spellcheck="false" placeholder="device IP (ws://…:81)">
+      <button id="wsPush" class="primary">Push via WS</button>
+      <span id="wsStatus" data-state="off">idle</span>
+    </div>
+  </section>
+
+  <!-- ── Provision ─ configure the device's Wi-Fi over USB ─────── -->
+  <section class="group" id="provisionGroup">
+    <div class="ghead">
+      <span class="gtitle">🛠 Provision</span>
+      <span class="ghint">configure the device's Wi-Fi over USB</span>
+    </div>
+
+    <div class="grow">
+      <span class="dlabel">Port</span>
+      <select id="usbList"><option value="">— serial ports —</option></select>
+      <button id="usbRefresh">Refresh</button>
+      <button id="usbConnect">Connect</button>
+      <button id="usbDisconnect">Disconnect</button>
+      <span id="usbStatus" data-state="off">idle</span>
+    </div>
+    <div class="grow">
+      <span class="dlabel">Wi-Fi (USB)</span>
+      <button id="usbWifiScan">Scan Wi-Fi</button>
+      <select id="usbWifiList"><option value="">— networks —</option></select>
+      <input id="usbWifiPass" type="password" placeholder="Wi-Fi password" autocomplete="off">
+      <button id="usbWifiConfig" class="primary">Set Wi-Fi</button>
+    </div>
+  </section>
+  </div><!-- /settings view -->
+
+  <footer>
+    <span id="lastUpdated">never updated</span>
+    <span id="error" class="err"></span>
+  </footer>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
